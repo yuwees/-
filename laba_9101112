@@ -1,4 +1,3 @@
-# Лаба №9: Пирамидальная сортировка=
 def heap_sort(arr):
     a = list(arr)
     n = len(a)
@@ -6,7 +5,9 @@ def heap_sort(arr):
 
     def sift(i, size):
         while True:
-            l, r, largest = 2 * i + 1, 2 * i + 2, i
+            l = 2 * i + 1
+            r = 2 * i + 2
+            largest = i
             if l < size and a[l] > a[largest]:
                 largest = l
             if r < size and a[r] > a[largest]:
@@ -28,30 +29,33 @@ def heap_sort(arr):
     return a, trace
 
 
-#  Лаба №10: Сортировка слиянием
 def merge_sort_with_trace(a):
+    log = []
+
     def rec(seq, depth):
         if len(seq) <= 1:
             return list(seq)
         mid = len(seq) // 2
-        L = rec(seq[:mid], depth + 1)
-        R = rec(seq[mid:], depth + 1)
-        res, i, j = [], 0, 0
-        while i < len(L) and j < len(R):
-            if L[i] <= R[j]:
-                res.append(L[i]); i += 1
+        left = rec(seq[:mid], depth + 1)
+        right = rec(seq[mid:], depth + 1)
+        result = []
+        i = j = 0
+        while i < len(left) and j < len(right):
+            if left[i] <= right[j]:
+                result.append(left[i])
+                i += 1
             else:
-                res.append(R[j]); j += 1
-        res.extend(L[i:]); res.extend(R[j:])
-        log.append("  " * depth + f"слияние {L} + {R} → {res}")
-        return res
+                result.append(right[j])
+                j += 1
+        result.extend(left[i:])
+        result.extend(right[j:])
+        log.append("  " * depth + f"слияние {left} + {right} → {result}")
+        return result
 
-    log = []
     result = rec(a, 0)
     return result, log
 
 
-# Лаба №11: Быстрая сортировка
 def quick_sort_with_trace(a):
     a = list(a)
     log = []
@@ -62,11 +66,14 @@ def quick_sort_with_trace(a):
         pivot = a[(lo + hi) // 2]
         i, j = lo, hi
         while i <= j:
-            while a[i] < pivot: i += 1
-            while a[j] > pivot: j -= 1
+            while a[i] < pivot:
+                i += 1
+            while a[j] > pivot:
+                j -= 1
             if i <= j:
                 a[i], a[j] = a[j], a[i]
-                i += 1; j -= 1
+                i += 1
+                j -= 1
         log.append("  " * depth + f"pivot={pivot}, отрезок [{lo}..{hi}] → {a[lo:hi+1]}")
         qs(lo, j, depth + 1)
         qs(i, hi, depth + 1)
@@ -75,46 +82,26 @@ def quick_sort_with_trace(a):
     return a, log
 
 
-# Лаба №12: Внешняя многофазная сортировка
 def _merge_two(a, b):
-    """Слияние двух отсортированных списков в один."""
     res, i, j = [], 0, 0
     while i < len(a) and j < len(b):
         if a[i] <= b[j]:
-            res.append(a[i]); i += 1
+            res.append(a[i])
+            i += 1
         else:
-            res.append(b[j]); j += 1
+            res.append(b[j])
+            j += 1
     res.extend(a[i:])
     res.extend(b[j:])
     return res
 
 
 def polyphase_sort(arr, memory_limit=4):
-    """
-    Внешняя многофазная сортировка (polyphase merge sort).
-
-    Идея (данные больше, чем влезает в память):
-      1) читаем вход кусками по memory_limit, каждый кусок сортируем
-         в памяти — получаем «серии»;
-      2) раскладываем серии по двум лентам в количестве F(k-1) и F(k-2)
-         (числа Фибоначчи), недостающие добиваем пустышками (None);
-      3) попарно сливаем по одной серии с двух входных лент на третью
-         (пустую). Когда одна входная опустела — меняем роли лент.
-         Повторяем, пока не останется одна серия.
-
-    Почему Фибоначчи: чтобы на каждом проходе одна лента опустошалась
-    ровно тогда, когда другая готова принять роль выходной. Число
-    проходов получается O(log_phi N), где phi ≈ 1.618.
-
-    Возвращает (отсортированный_список, лог_шагов).
-    """
     log = []
     if not arr:
         return [], log
-
     memory_limit = max(1, memory_limit)
 
-    # Фаза 1: генерация серий
     runs = [sorted(arr[i:i + memory_limit]) for i in range(0, len(arr), memory_limit)]
     log.append(f"Фаза 1: получено {len(runs)} серий (по {memory_limit} элементов)")
     for k, r in enumerate(runs, 1):
@@ -125,34 +112,27 @@ def polyphase_sort(arr, memory_limit=4):
         log.append("Фаза 1: серия одна — уже отсортировано")
         return runs[0][:], log
 
-    #  Фаза 2: распределение по Фибоначчи
     fibs = [1, 1]
     while fibs[-1] < N:
         fibs.append(fibs[-1] + fibs[-2])
 
-    F = fibs[-1]                    # ближайшее число Фибоначчи >= N
-    f1, f2 = fibs[-2], fibs[-3]     # F(k-1) и F(k-2)
-    dummies = F - N                 # сколько пустых серий добавить
+    F = fibs[-1]
+    f1, f2 = fibs[-2], fibs[-3]
+    dummies = F - N
 
-    # Все настоящие серии на A (их f1, т.к. N > f1 всегда),
-    # пустышки — в начало B, чтобы они слились первыми.
     tape_A = list(runs[:f1])
     tape_B = [None] * dummies + list(runs[f1:])
     tapes = [tape_A, tape_B, []]
 
-    log.append(f"Фаза 2: N={N}, F_k={F} = F(k-1)+F(k-2) = {f1}+{f2}, "
-               f"пустышек={dummies}")
-    log.append(f"  лента A: {len(tape_A)} серий, лента B: {len(tape_B)} серий, "
-               f"лента C: 0 (выход)")
+    log.append(f"Фаза 2: N={N}, F_k={F} = F(k-1)+F(k-2) = {f1}+{f2}, пустышек={dummies}")
+    log.append(f"  лента A: {len(tape_A)} серий, лента B: {len(tape_B)} серий, лента C: 0 (выход)")
 
-    # Фаза 3: попеременное слияние
     names = ['A', 'B', 'C']
     passes = 0
 
     while True:
         non_empty = [i for i in range(3) if tapes[i]]
 
-        # осталась одна лента с одной серией
         if len(non_empty) == 1:
             idx = non_empty[0]
             if len(tapes[idx]) != 1:
@@ -160,28 +140,23 @@ def polyphase_sort(arr, memory_limit=4):
                     f"Слияние не сошлось: на ленте {names[idx]} "
                     f"{len(tapes[idx])} серий, ожидалась ровно одна"
                 )
-            log.append(f"Фаза 3: готово за {passes} проходов, "
-                       f"результат на ленте {names[idx]}")
+            log.append(f"Фаза 3: готово за {passes} проходов, результат на ленте {names[idx]}")
             return tapes[idx][0][:], log
 
-        #страховка от логической ошибки
         if len(non_empty) != 2:
             raise RuntimeError(
-                f"Неожиданное состояние: непустых лент {len(non_empty)}, "
-                f"ожидалось 2"
+                f"Неожиданное состояние: непустых лент {len(non_empty)}, ожидалось 2"
             )
 
-        # пустая лента = приёмник
         empty = next(i for i in range(3) if not tapes[i])
         in1, in2 = [i for i in range(3) if i != empty]
 
-        # попарно сливаем до исчерпания одной из входных лент
         out = []
         while tapes[in1] and tapes[in2]:
             ra = tapes[in1].pop(0)
             rb = tapes[in2].pop(0)
             if ra is None:
-                out.append(rb)          # пустышка + реальная = реальная
+                out.append(rb)
             elif rb is None:
                 out.append(ra)
             else:
@@ -193,7 +168,6 @@ def polyphase_sort(arr, memory_limit=4):
             f"  проход {passes}: {names[in1]}+{names[in2]} → {names[empty]}, "
             f"теперь A={len(tapes[0])}, B={len(tapes[1])}, C={len(tapes[2])}"
         )
-
 
 
 def main():
