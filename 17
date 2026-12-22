@@ -4,24 +4,24 @@ class Node:
         self.next = None
 
 
-class CircularLinkedList:
+class CircularLinkedList: #Инициализация списка
     def __init__(self):
-        self.head = None 
+        self.head = None
 
     def append(self, data):
         new_node = Node(data)
 
         if self.head is None:
             self.head = new_node
-            new_node.next = self.head
+            new_node.next = self.head #узел ссылается сам на себя
             return
 
         current = self.head
-        while current.next != self.head:
+        while current.next != self.head:  # ищем последний узел
             current = current.next
 
         current.next = new_node
-        new_node.next = self.head 
+        new_node.next = self.head #замыкаем круг
 
     def remove(self, key):
         if self.head is None:
@@ -30,19 +30,20 @@ class CircularLinkedList:
         current = self.head
         prev = None
 
+        # удаляем head
         if current.data == key:
-            if current.next == self.head:
+            if current.next == self.head: # единственный элемент
                 self.head = None
                 return
 
             temp = self.head
-            while temp.next != self.head:
+            while temp.next != self.head: # ищем хвост
                 temp = temp.next
 
-            self.head = current.next  
-            temp.next = self.head  
+            self.head = current.next
+            temp.next = self.head
             return
-
+        # ищем в остальных узлах
         while current.next != self.head:
             prev = current
             current = current.next
@@ -55,7 +56,7 @@ class CircularLinkedList:
 
     def sort(self):
         if self.head is None or self.head.next == self.head:
-            return 
+            return
 
         swapped = True
         while swapped:
@@ -76,10 +77,10 @@ class CircularLinkedList:
 
         elements = []
         current = self.head
-        while True: 
+        while True:
             elements.append(str(current.data))
             current = current.next
-            if current == self.head:  
+            if current == self.head:
                 break
 
         print(" -> ".join(elements) + " -> (обратно на " + str(self.head.data) + ")")
