@@ -1,6 +1,5 @@
 
 def check_brackets(s):
-    """Быстрая проверка баланса круглых скобок до разбора."""
     stack = []
     for char in s:
         if char == '(':
@@ -13,13 +12,6 @@ def check_brackets(s):
 
 
 class Parser:
-    """
-    Рекурсивный спуск по грамматике:
-        expression → term  (('+' | '-') term)*
-        term       → factor (('*' | '/') factor)*
-        factor     → '(' expression ')' | число
-    """
-
     def __init__(self, expr):
         self.expr = expr
         self.pos = 0
@@ -60,7 +52,7 @@ class Parser:
         return result
 
     def factor(self):
-        # случай '(' expression ')'
+        # случай скобок
         if self.pos < len(self.expr) and self.expr[self.pos] == '(':
             self.pos += 1
             result = self.expression()
@@ -110,6 +102,7 @@ def main():
         print(f"Ошибка: {e}")
     except Exception as e:
         print(f"Ошибка: {e}")
+        №2+7*(3/9)-5=
 
 
 if __name__ == "__main__":
