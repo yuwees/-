@@ -80,7 +80,7 @@ def quick_sort(arr, low, high):
         quick_sort(arr, low, pi - 1)
         quick_sort(arr, pi + 1, high)
 
-# Внешняя многофазная сортировка
+# Упрощенная внешняя многофазная сортировка
 def multiway_sort(arr):
     a = arr.copy()
     chunk_size = 2
@@ -118,3 +118,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    #2+7*(3/9)-5=
