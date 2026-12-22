@@ -1,0 +1,107 @@
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+        self.prev = None  
+
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None  
+        self.tail = None 
+
+    def append(self, data):
+        new_node = Node(data)
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+            return
+
+        new_node.prev = self.tail  
+        self.tail.next = new_node  
+        self.tail = new_node  
+
+    def remove(self, key):
+        current = self.head
+
+        while current is not None:
+            if current.data == key:
+                break
+            current = current.next
+
+        if current is None:
+            print(f"Элемент {key} не найден")
+            return
+
+        if current == self.head:
+            self.head = current.next
+            if self.head is not None:
+                self.head.prev = None 
+            else:
+                self.tail = None 
+            return
+
+        if current == self.tail:
+            self.tail = current.prev
+            self.tail.next = None 
+            return
+
+        current.prev.next = current.next
+        current.next.prev = current.prev
+
+    def sort(self):
+        if self.head is None:
+            return
+
+        swapped = True
+        while swapped:
+            swapped = False
+            current = self.head
+            while current.next is not None:
+                if current.data > current.next.data:
+                    current.data, current.next.data = current.next.data, current.data
+                    swapped = True
+                current = current.next
+
+    def display(self):
+        elements = []
+        current = self.head
+        while current:
+            elements.append(str(current.data))
+            current = current.next
+        print(" <-> ".join(elements) if elements else "Список пуст")
+
+
+    def display_reverse(self):
+        elements = []
+        current = self.tail
+        while current:
+            elements.append(str(current.data))
+            current = current.prev
+        print(" <-> ".join(elements) if elements else "Список пуст")
+
+
+if __name__ == "__main__":
+    lst = DoublyLinkedList()
+
+    data_input = input("Введите числа через пробел: ")
+    numbers = list(map(float, data_input.split()))
+
+    for num in numbers:
+        lst.append(num)
+
+    print("\nИсходный список (слева направо):")
+    lst.display()
+
+    print("Исходный список (справа налево):")
+    lst.display_reverse()
+
+    print("\nСортируем...")
+    lst.sort()
+    lst.display()
+
+    val_to_remove = float(input("\nВведите число для удаления: "))
+    lst.remove(val_to_remove)
+
+    print(f"\nСписок после удаления {val_to_remove}:")
+    lst.display()
