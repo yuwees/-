@@ -1,0 +1,38 @@
+def hash_function(word, table_size):
+    total = 0
+    for char in word:
+        total += ord(char)
+    return total % table_size
+
+
+def hash_table_chains(filename):
+    table_size = 15
+    table = [[] for _ in range(table_size)]
+
+    try:
+        with open(filename, 'r', encoding='utf-8') as f:
+            text = f.read()
+    except FileNotFoundError:
+        print(f"Файл {filename} не найден!")
+        return
+
+    words = text.replace('\n', ' ').replace(',', ' ').replace('.', ' ').split()
+
+    for word in words:
+        word = word.lower()
+        index = hash_function(word, table_size)
+
+        if word not in table[index]:
+            table[index].append(word)
+
+
+    with open('output.txt', 'w', encoding='utf-8') as f:
+        for i in range(table_size):
+            if table[i]:
+                f.write(f"Индекс {i}: {', '.join(table[i])}\n")
+
+    print("Готово! Результат записан в output.txt")
+
+
+if __name__ == "__main__":
+    hash_table_chains('input.txt')
